@@ -46,7 +46,8 @@ output{display:block;padding:7px 9px;border:1px dashed var(--line);border-radius
 .issues ul{margin:6px 0 0;padding-left:18px}
 .issues li{margin:2px 0}
 .issues .t{font-weight:600}
-.inc{display:grid;grid-template-columns:34px 1.15fr 1.6fr 1.1fr 110px 120px;gap:10px;align-items:start;padding:12px 0;border-top:1px solid var(--line2)}
+#iss{margin-top:20px;margin-bottom:0}
+.inc{display:grid;grid-template-columns:34px 1.15fr 1.55fr 1.05fr 110px 150px;gap:10px;align-items:start;padding:12px 0;border-top:1px solid var(--line2)}
 .inc:first-of-type{border-top:0}
 .inc .no{font-weight:700;color:var(--brand);padding-top:6px}
 .inc .nm{font-weight:600}
@@ -413,7 +414,7 @@ function pgIntro(){
 }
 function fld(key,label,ph,type){return '<label id="f-'+key+'">'+label+'<input data-f="'+key+'" '+(type?'type="'+type+'"':'')+' value="'+esc(S.info[key])+'" placeholder="'+esc(ph||'')+'"></label>'}
 function pgInfo(){
- return '<div class="issues" id="iss"></div><div class="card"><h2>商家信息</h2><div class="grid">'
+ return '<div class="card"><h2>商家信息</h2><div class="grid">'
  +fld('name','商家全称（与合同盖章一致）*','如：北京某某家居有限公司')
  +fld('code','统一社会信用代码','')
  +fld('contact','联系人 *','')
@@ -422,10 +423,10 @@ function pgInfo(){
  +fld('project','项目名称','如：某小区某号楼')
  +fld('client','客户姓名','')
  +fld('addr','项目地址','')
- +'</div></div><div style="text-align:right"><button class="btn p" data-step="2">下一步：全屋公共服务 →</button></div>';
+ +'</div></div><div style="text-align:right"><button class="btn p" data-step="2">下一步：全屋公共服务 →</button></div>' +'<div class="issues" id="iss"></div>';
 }
 function pgSvc(){
- var h='<div class="issues" id="iss"></div><div class="lead"><b>报价前先确认这 4 项全屋公共服务。</b>它们与柜子的投影面积无关，不属于「投影单价包含什么」，因此单独列在这里：请逐项写明<b>包含哪些工作</b>，并选择<b>是否含在落地总价内</b>。选「含」的不得在后面任何一步再收费；选「不含」的须填单价，并在第 4 步「全屋公共」分区加一行对应服务费用，单价须与这里一致（系统会自动核对）。</div><div class="card">';
+ var h='<div class="lead"><b>报价前先确认这 4 项全屋公共服务。</b>它们与柜子的投影面积无关，不属于「投影单价包含什么」，因此单独列在这里：请逐项写明<b>包含哪些工作</b>，并选择<b>是否含在落地总价内</b>。选「含」的不得在后面任何一步再收费；选「不含」的须填单价，并在第 4 步「全屋公共」分区加一行对应服务费用，单价须与这里一致（系统会自动核对）。</div><div class="card">';
  S.svc.forEach(function(x){var d=INCM[x.id];
   h+='<div class="inc svc" id="svc-'+x.id+'"><div class="no">'+x.id+'</div>'
   +'<div class="nm">'+esc(d.n)+'<small>须写清：'+esc(d.need)+'</small><small class="good">业主要求：'+esc(d.good)+'</small></div>'
@@ -433,10 +434,10 @@ function pgSvc(){
   +'<label>是否含在落地总价内 *<select data-svc="'+x.id+'" data-k="inc"><option value="">— 请选择 —</option><option '+(x.inc==='含'?'selected':'')+'>含</option><option '+(x.inc==='不含'?'selected':'')+'>不含</option></select></label>'
   +'<label>不含时单价（元/'+d.u+'）<input type="number" min="0" step="0.01" data-svc="'+x.id+'" data-k="price" value="'+esc(x.price)+'" placeholder="选「不含」必填"></label>'
   +'<div class="fc-box" data-fc="svc-'+x.id+'"></div></div>'});
- return h+'</div><div style="text-align:right"><button class="btn p" data-step="3">下一步：投影包含项 →</button></div>';
+ return h+'</div><div style="text-align:right"><button class="btn p" data-step="3">下一步：投影包含项 →</button></div>' +'<div class="issues" id="iss"></div>';
 }
 function pgInc(){
- var h='<div class="issues" id="iss"></div><div class="lead">投影价按柜子<b>正面的宽 × 高</b>计算。下面 13 项请逐项说明<b>投影单价里包含什么</b>：写清规格和品牌型号，并选「含」或「不含」。<b>设计、运输、拆旧、封样等全屋服务已在第 2 步单独确认，不在这里。</b><b>选了「含」的项目，第 4 步不能再单独收费；</b>选了「不含」的，须填单价，第 4 步只能作为「超出标配」项目出现，单价与这里一致。</div><div class="card">';
+ var h='<div class="lead">投影价按柜子<b>正面的宽 × 高</b>计算。下面 13 项请逐项说明<b>投影单价里包含什么</b>：写清规格和品牌型号，并选「含」或「不含」。<b>设计、运输、拆旧、封样等全屋服务已在第 2 步单独确认，不在这里。</b><b>选了「含」的项目，第 4 步不能再单独收费；</b>选了「不含」的，须填单价，第 4 步只能作为「超出标配」项目出现，单价与这里一致。</div><div class="card">';
  S.inc.forEach(function(x){var d=INCM[x.id];
   h+='<div class="inc" id="inc-'+x.id+'"><div class="no">'+x.id+'</div>'
   +'<div class="nm">'+esc(d.n)+'<small>须写清：'+esc(d.need)+'</small><small class="good">业主要求：'+esc(d.good)+'</small></div>'
@@ -445,7 +446,7 @@ function pgInc(){
   +'<label>是否含在投影价内 *<select data-inc="'+x.id+'" data-k="inc"><option value="">— 请选择 —</option><option '+(x.inc==='含'?'selected':'')+'>含</option><option '+(x.inc==='不含'?'selected':'')+'>不含</option></select></label>'
   +'<label>不含时单价（元/'+d.u+'）<input type="number" min="0" step="0.01" data-inc="'+x.id+'" data-k="price" value="'+esc(x.price)+'" placeholder="选「不含」必填"></label>'
   +'<div class="fc-box" data-fc="inc-'+x.id+'"></div></div>'});
- return h+'</div><div style="text-align:right"><button class="btn p" data-step="4">下一步：按房间报价 →</button></div>';
+ return h+'</div><div style="text-align:right"><button class="btn p" data-step="4">下一步：按房间报价 →</button></div>' +'<div class="issues" id="iss"></div>';
 }
 function specPH(t){
  if(!t)return '先选择部件类型';
@@ -488,14 +489,14 @@ function roomSec(room){
  +'<div class="adds">'+adds+'</div></section>';
 }
 function pgRooms(){
- return '<div class="issues" id="iss"></div><div class="lead"><b>先加柜体，再加超出标配。</b>每个柜子加一行「柜体（整体投影）」，填实测宽、高，投影面积自动算；在「规格」里写清这个柜子的投影价包含什么，并填标配几块层板、几个抽屉。<b>只有超出标配的东西</b>（多出来的抽屉、玻璃门、灯带、拉篮等）才另外加行。第 3 步选了「含」的项目不要再加行收费；第 2 步「全屋公共服务」选了「不含」的，请在下方「全屋公共」分区加行，单价须与第 2 步一致。</div>'
+ return '<div class="lead"><b>先加柜体，再加超出标配。</b>每个柜子加一行「柜体（整体投影）」，填实测宽、高，投影面积自动算；在「规格」里写清这个柜子的投影价包含什么，并填标配几块层板、几个抽屉。<b>只有超出标配的东西</b>（多出来的抽屉、玻璃门、灯带、拉篮等）才另外加行。第 3 步选了「含」的项目不要再加行收费；第 2 步「全屋公共服务」选了「不含」的，请在下方「全屋公共」分区加行，单价须与第 2 步一致。</div>'
  +ROOMS.map(roomSec).join('')
- +'<div style="text-align:right"><button class="btn p" data-step="5">下一步：承诺与自检 →</button></div>';
+ +'<div style="text-align:right"><button class="btn p" data-step="5">下一步：承诺与自检 →</button></div>' +'<div class="issues" id="iss"></div>';
 }
 function cmf(key,lab,unit,ph){return '<label id="c-'+key+'">'+lab+'<input type="number" min="0" step="any" data-cm="'+key+'" value="'+esc(S.cm[key])+'" placeholder="'+esc(ph||unit)+'"></label>'}
 function pgCommit(){
  var k=calc(S);
- return '<div class="issues" id="iss"></div>'
+ return ''
  +'<div class="card"><h2>付款、质保与工期</h2><div class="grid">'
  +cmf('deposit','定金比例 % *（不超过 20）','%')+cmf('tail','质保尾款比例 % *（建议 5–10）','%')
  +cmf('wBoard','板材质保 年 *','年')+cmf('wHw','五金质保 年 *','年')
@@ -510,7 +511,7 @@ function pgCommit(){
  +'</div><div class="fc-box" data-fc="c-unfold"></div><div class="fc-box" data-fc="c-discount"></div></div>'
  +'<div class="card"><h2>商家承诺（须全部勾选）</h2>'
  +COMMITS.map(function(x){return '<label class="cm-row" id="c-'+x[0]+'"><input type="checkbox" data-cm="'+x[0]+'" '+(S.cm[x[0]]?'checked':'')+'><span>'+esc(x[1])+'</span></label>'}).join('')
- +'</div><div style="text-align:right"><button class="btn p" data-step="6">下一步：导出 →</button></div>';
+ +'</div><div style="text-align:right"><button class="btn p" data-step="6">下一步：导出 →</button></div>' +'<div class="issues" id="iss"></div>';
 }
 function pgExport(){
  var k=calc(S),A=audit(S),ok=ready(A);
