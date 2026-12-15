@@ -53,6 +53,7 @@ output{display:block;padding:7px 9px;border:1px dashed var(--line);border-radius
 .inc .nm small{display:block;font-weight:400;color:var(--sub);font-size:12px;margin-top:3px}
 .inc .nm .good{color:var(--green)}
 .inc .fc-box{grid-column:2/-1}
+.inc.svc{grid-template-columns:34px 1.15fr 1.9fr 1.1fr 160px}
 .room{background:var(--paper);border:1px solid var(--line);border-radius:8px;margin-bottom:16px}
 .rh{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line2);background:#fafbfc;border-radius:8px 8px 0 0}
 .rh h3{font-size:16px;margin:0}
@@ -116,7 +117,7 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-n
 .mlist{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
 .mchip{border:1px solid var(--line);border-radius:6px;padding:6px 10px;background:#fff;font-size:13px;display:flex;gap:8px;align-items:center}
 #print{display:none}
-@media (max-width:760px){.inc{grid-template-columns:1fr}.inc .fc-box{grid-column:1}.rg .w2{grid-column:span 1}main{padding:14px 12px 120px}.top,nav{padding-left:12px;padding-right:12px}}
+@media (max-width:760px){.inc,.inc.svc{grid-template-columns:1fr}.inc .fc-box{grid-column:1}.rg .w2{grid-column:span 1}main{padding:14px 12px 120px}.top,nav{padding-left:12px;padding-right:12px}}
 @media print{
  header,main,.bar{display:none!important}
  body{background:#fff;font-size:11.5px}
@@ -157,7 +158,7 @@ var ROOMS=['榻榻米','书房','主卧','客厅','餐厅','厨房','全屋公�
 var UNITS=['㎡','m','个','只','块','根','套','扇','处','项','年'];
 var VAGUE=['另计','以现场为准','现场为准','按实际','实际结算','待定','另议','视情况','品牌五金','进口五金','若干','面议','详询'];
 var KIND={r1:'疑似重复计费',r2:'疑似重复计费',r3:'疑似重复计费',r5:'疑似重复计费',r4:'单价不一致',r6:'单价不一致',r9:'其他类项目',cm:'需说明'};
-var STEPS=['填写说明','1 商家信息','2 投影包含项','3 按房间报价','4 承诺与自检','5 导出'];
+var STEPS=['填写说明','1 商家信息','2 全屋公共服务','3 投影包含项','4 按房间报价','5 承诺与自检','6 导出'];
 
 var INC=[
  {id:1,n:'柜体板',u:'㎡',need:'品牌·系列·基材种类（颗粒板/欧松板/多层板）·厚度·环保等级',good:'18mm；ENF 或 E0 以上；当批次 CMA 报告可核验；按空间分基材'},
@@ -172,13 +173,16 @@ var INC=[
  {id:10,n:'三合一连接件与孔位加盖',u:'项',need:'连接方式·孔位是否加盖',good:'三合一 + 木榫定位；孔位加盖',svc:true},
  {id:11,n:'见光板 / 顶封板 / 收口条',u:'㎡',need:'材质·是否与门板同色同批',good:'外露件几乎必加，应一开始就含进总价；收口缝 3–5mm'},
  {id:12,n:'拉直器（超高门）',u:'根',need:'品牌·具体型号·按门板数量配几根',good:'门板高于 2.2–2.4m 必配',hw:true},
- {id:13,n:'防倾倒件 / 吊柜锚固',u:'个',need:'锚固方式·品牌型号',good:'高柜加防倾倒件；吊柜锚固不得用射钉'},
- {id:14,n:'设计 / 量尺复尺 / 深化拆单图',u:'项',need:'含几次复尺·图纸能否带走·是否提供工厂拆单表',good:'复尺图纸经业主签字方可投产；提供拆单表',svc:true},
- {id:15,n:'运输 / 上楼 / 安装',u:'项',need:'是否含上楼费·安装包含哪些工作',good:'含调试、五金安装、切割后封边',svc:true},
- {id:16,n:'拆旧清运 / 找平 / 成品保护',u:'项',need:'具体包含哪些工作',good:'逐项写清',svc:true},
- {id:17,n:'封样 / 当批次 CMA 检测报告',u:'项',need:'是否留封样·报告能否提供',good:'到货可扫码验防伪，与封样对照',svc:true}
+ {id:13,n:'防倾倒件 / 吊柜锚固',u:'个',need:'锚固方式·品牌型号',good:'高柜加防倾倒件；吊柜锚固不得用射钉'}
 ];
-var INCM={};INC.forEach(function(x){INCM[x.id]=x});
+/* 全屋公共服务项：与柜子投影面积无关，报价前单独确认，不属于「投影包含项」 */
+var SVC=[
+ {id:14,n:'设计 / 量尺复尺 / 深化拆单图',u:'项',need:'含几次复尺·图纸能否带走·是否提供工厂拆单表',good:'复尺图纸经业主签字方可投产；提供拆单表'},
+ {id:15,n:'运输 / 上楼 / 安装',u:'项',need:'是否含上楼费·安装包含哪些工作',good:'含调试、五金安装、切割后封边'},
+ {id:16,n:'拆旧清运 / 找平 / 成品保护',u:'项',need:'具体包含哪些工作',good:'逐项写清'},
+ {id:17,n:'封样 / 当批次 CMA 检测报告',u:'项',need:'是否留封样·报告能否提供',good:'到货可扫码验防伪，与封样对照'}
+];
+var INCM={};INC.concat(SVC).forEach(function(x){INCM[x.id]=x});
 
 var TYPES=[
  ['柜体主项',[
@@ -253,12 +257,16 @@ function vagueOf(s){s=String(s||'');for(var i=0;i<VAGUE.length;i++){if(s.indexOf
 function blank(){return {app:'wqdz-quote',v:1,
  info:{name:'',code:'',contact:'',phone:'',date:today(),project:'',addr:'',client:''},
  inc:INC.map(function(x){return {id:x.id,spec:'',brand:'',inc:'',price:''}}),
+ svc:SVC.map(function(x){return {id:x.id,spec:'',brand:'',inc:'',price:''}}),
  rows:[],exp:{},
  cm:{deposit:'',tail:'',wBoard:'',wHw:'',resp:'',prod:'',inst:'',penalty:'',unfold:'',discount:'100',c1:false,c2:false,c3:false,c4:false},
  seq:1}}
 function load(k){try{var j=JSON.parse(localStorage.getItem(k)||'null');return j}catch(e){return null}}
 var S=load(KEY);
 if(!S||S.app!=='wqdz-quote')S=blank();
+/* 兼容旧草稿：原 inc 里 14–17 是全屋公共服务项，迁到 svc */
+if(!S.svc){S.svc=SVC.map(function(d){var o=(S.inc||[]).filter(function(x){return x.id===d.id})[0];return o?{id:d.id,spec:o.spec||'',brand:o.brand||'',inc:o.inc||'',price:o.price||''}:{id:d.id,spec:'',brand:'',inc:'',price:''}});
+ S.inc=(S.inc||[]).filter(function(x){return x.id<14});}
 var O=load(OKEY)||{list:[]};
 var UI={mode:'m',step:0};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));var d=new Date();$('#saveTip').textContent='已自动保存在本机 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0')}catch(e){}}
@@ -286,74 +294,88 @@ function audit(st){
  if(!String(I.contact).trim())E(1,'f-contact','请填写联系人');
  if(!String(I.phone).trim())E(1,'f-phone','请填写联系电话');
  if(!I.date)E(1,'f-date','请填写报价日期');
- var incS={};
- st.inc.forEach(function(x){
-  incS[x.id]=x;var d=INCM[x.id];if(!d)return;var a='inc-'+x.id,lb='「'+d.n+'」';
-  if(String(x.spec||'').trim().length<6)E(2,a,lb+'规格未填或过于简略（至少 6 个字）');
-  if(!d.svc&&!String(x.brand||'').trim())E(2,a,lb+'请填写品牌型号');
-  if(d.hw&&String(x.brand||'').trim()&&!/[A-Za-z0-9]/.test(x.brand))E(2,a,lb+'须写具体型号（含字母或数字），不能只写品牌');
+ /* 第 2 步：全屋公共服务项 */
+ (st.svc||[]).forEach(function(x){
+  var d=INCM[x.id];if(!d)return;var a='svc-'+x.id,lb='「'+d.n+'」';
+  if(String(x.spec||'').trim().length<6)E(2,a,lb+'包含内容未填或过于简略（至少 6 个字）');
   if(!x.inc)E(2,a,lb+'请选择「含」或「不含」');
   if(x.inc==='不含'&&!(num(x.price)>0))E(2,a,lb+'选了「不含」，须填写单价');
-  vg(x.spec,2,a,lb+'的规格');vg(x.brand,2,a,lb+'的品牌型号');
+  vg(x.spec,2,a,lb+'的包含内容');
  });
- if(!st.rows.some(function(r){return T[r.type]&&(T[r.type].cab||T[r.type].main)}))E(3,'room-榻榻米','至少需要报一项柜体主项（柜体投影或橱柜）');
+ var incS={};
+ (st.inc||[]).concat(st.svc||[]).forEach(function(x){incS[x.id]=x});
+ /* 第 3 步：投影包含项 */
+ (st.inc||[]).forEach(function(x){
+  var d=INCM[x.id];if(!d)return;var a='inc-'+x.id,lb='「'+d.n+'」';
+  if(String(x.spec||'').trim().length<6)E(3,a,lb+'规格未填或过于简略（至少 6 个字）');
+  if(!d.svc&&!String(x.brand||'').trim())E(3,a,lb+'请填写品牌型号');
+  if(d.hw&&String(x.brand||'').trim()&&!/[A-Za-z0-9]/.test(x.brand))E(3,a,lb+'须写具体型号（含字母或数字），不能只写品牌');
+  if(!x.inc)E(3,a,lb+'请选择「含」或「不含」');
+  if(x.inc==='不含'&&!(num(x.price)>0))E(3,a,lb+'选了「不含」，须填写单价');
+  vg(x.spec,3,a,lb+'的规格');vg(x.brand,3,a,lb+'的品牌型号');
+ });
+ /* 第 4 步：按房间报价 */
+ if(!st.rows.some(function(r){return T[r.type]&&(T[r.type].cab||T[r.type].main)}))E(4,'room-榻榻米','至少需要报一项柜体主项（柜体投影或橱柜）');
  var firstP={};
  st.rows.forEach(function(r,idx){
   var a='row-'+r.id,t=T[r.type],lb=r.room+'·'+(r.name||(t?t.n:'未命名项目'))+'：';
-  if(!t){E(3,a,lb+'请选择部件类型');return}
-  if(!String(r.name||'').trim())E(3,a,lb+'请填写名称 / 位置');
+  if(!t){E(4,a,lb+'请选择部件类型');return}
+  if(!String(r.name||'').trim())E(4,a,lb+'请填写名称 / 位置');
   if(t.cab){
-   if(!(num(r.w)>0&&num(r.h)>0))E(3,a,lb+'请填写实测宽和高（mm）');
-   if(!isNum(r.shelf))E(3,a,lb+'请填写这个柜子标配几块层板');
-   if(!isNum(r.drawer))E(3,a,lb+'请填写这个柜子标配几个抽屉');
-  }else if(!(num(r.qty)>0))E(3,a,lb+'请填写数量');
-  if(!isNum(r.price))E(3,a,lb+'请填写单价');
-  if(!t.svc&&!String(r.brand||'').trim())E(3,a,lb+'请填写品牌型号');
-  if(t.hw&&String(r.brand||'').trim()&&!/[A-Za-z0-9]/.test(r.brand))E(3,a,lb+'五金须写具体型号（含字母或数字）');
-  if(String(r.spec||'').trim().length<6)E(3,a,lb+'规格未填或过于简略（至少 6 个字）');
-  vg(r.name,3,a,lb+'名称');vg(r.brand,3,a,lb+'品牌型号');vg(r.spec,3,a,lb+'规格');
+   if(!(num(r.w)>0&&num(r.h)>0))E(4,a,lb+'请填写实测宽和高（mm）');
+   if(!isNum(r.shelf))E(4,a,lb+'请填写这个柜子标配几块层板');
+   if(!isNum(r.drawer))E(4,a,lb+'请填写这个柜子标配几个抽屉');
+  }else if(!(num(r.qty)>0))E(4,a,lb+'请填写数量');
+  if(!isNum(r.price))E(4,a,lb+'请填写单价');
+  if(!t.svc&&!String(r.brand||'').trim())E(4,a,lb+'请填写品牌型号');
+  if(t.hw&&String(r.brand||'').trim()&&!/[A-Za-z0-9]/.test(r.brand))E(4,a,lb+'五金须写具体型号（含字母或数字）');
+  if(String(r.spec||'').trim().length<6)E(4,a,lb+'规格未填或过于简略（至少 6 个字）');
+  vg(r.name,4,a,lb+'名称');vg(r.brand,4,a,lb+'品牌型号');vg(r.spec,4,a,lb+'规格');
   /* ① 已含又收 */
-  if(t.inc&&incS[t.inc]&&incS[t.inc].inc==='含')
-   F('r1:'+r.id,3,a,'你在第 2 步已确认「'+INCM[t.inc].n+'」含在投影价内，这里又单独收费，属于重复计费。请删除此行，或说明为什么必须单独收取。',r.id);
+  if(t.inc&&incS[t.inc]&&incS[t.inc].inc==='含'){
+   var isS=t.inc>=14,where=isS?'第 2 步「全屋公共服务」':'第 3 步「投影包含项」',what=isS?'含在落地总价内':'含在投影价内';
+   F('r1:'+r.id,4,a,'你在'+where+'已确认「'+INCM[t.inc].n+'」'+what+'，这里又单独收费，属于重复计费。请删除此行，或说明为什么必须单独收取。',r.id);
+  }
   /* ② 同面积再收 */
   if(!t.cab&&r.unit==='㎡'&&num(r.qty)>0){
    var c=null;st.rows.forEach(function(o){if(!c&&o.id!==r.id&&o.room===r.room&&T[o.type]&&T[o.type].cab&&rowQty(o)>0&&Math.abs(rowQty(o)-num(r.qty))<0.005)c=o});
-   if(c)F('r2:'+r.id,3,a,'此行面积 '+num(r.qty)+'㎡ 与同房间柜体「'+(c.name||'柜体')+'」的投影面积完全相同，疑似按投影面积重复计费。请删除此行，或说明为什么要按同样面积再收一次。',r.id);
+   if(c)F('r2:'+r.id,4,a,'此行面积 '+num(r.qty)+'㎡ 与同房间柜体「'+(c.name||'柜体')+'」的投影面积完全相同，疑似按投影面积重复计费。请删除此行，或说明为什么要按同样面积再收一次。',r.id);
   }
   /* ③ 同一东西出现两次 */
   if(!t.cab&&!t.main&&r.type!=='other'){
    var dup=false;for(var i=0;i<idx;i++){var o=st.rows[i];if(o.room===r.room&&o.type===r.type){dup=true;break}}
-   if(dup)F('r3:'+r.id,3,a,'「'+r.room+'」里「'+t.n+'」已经报过一次，这里又出现一次。请合并为一行，或说明两次分别是什么。',r.id);
+   if(dup)F('r3:'+r.id,4,a,'「'+r.room+'」里「'+t.n+'」已经报过一次，这里又出现一次。请合并为一行，或说明两次分别是什么。',r.id);
   }
   /* ④ 同一东西两个价 */
   if(isNum(r.price)&&num(r.price)>0&&r.type!=='other'){
    var fp=firstP[r.type];
    if(fp&&fp.u===(t.cab?'㎡':r.unit)&&Math.abs(fp.p-num(r.price))>0.001)
-    F('r4:'+r.id,3,a,'「'+t.n+'」在「'+fp.room+'·'+fp.name+'」报价 '+W(fp.p)+'/'+fp.u+'，这里是 '+W(num(r.price))+'/'+fp.u+'，同一项目单价不一致。请统一单价，或说明差别在哪。',r.id);
+    F('r4:'+r.id,4,a,'「'+t.n+'」在「'+fp.room+'·'+fp.name+'」报价 '+W(fp.p)+'/'+fp.u+'，这里是 '+W(num(r.price))+'/'+fp.u+'，同一项目单价不一致。请统一单价，或说明差别在哪。',r.id);
    else if(!fp)firstP[r.type]={p:num(r.price),u:t.cab?'㎡':r.unit,room:r.room,name:r.name||t.n};
    var ic=t.inc&&incS[t.inc];
    if(ic&&ic.inc==='不含'&&num(ic.price)>0&&INCM[t.inc].u===r.unit&&Math.abs(num(ic.price)-num(r.price))>0.001)
-    F('r6:'+r.id,3,a,'第 2 步填写「'+INCM[t.inc].n+'」不含时单价为 '+W(num(ic.price))+'/'+INCM[t.inc].u+'，这里是 '+W(num(r.price))+'，前后不一致。请统一，或说明原因。',r.id);
+    F('r6:'+r.id,4,a,'第 '+(t.inc>=14?2:3)+' 步填写「'+INCM[t.inc].n+'」不含时单价为 '+W(num(ic.price))+'/'+INCM[t.inc].u+'，这里是 '+W(num(r.price))+'，前后不一致。请统一，或说明原因。',r.id);
   }
   /* ⑤ 套件拆开收 */
   if(r.type==='trans'&&st.rows.some(function(o){return o.room===r.room&&o.type==='led'}))
-   F('r5:'+r.id,3,a,'同一房间已经报了灯带，又单独收变压器 / 开关 / 接收器。灯带单价通常已含变压器，请确认是否重复，或说明原因。',r.id);
+   F('r5:'+r.id,4,a,'同一房间已经报了灯带，又单独收变压器 / 开关 / 接收器。灯带单价通常已含变压器，请确认是否重复，或说明原因。',r.id);
   /* ⑨ 其他类 */
-  if(r.type==='other')F('r9:'+r.id,3,a,'「其他」类项目：请说明具体是什么、为什么不属于上面任何一类、为什么必须收取。',r.id);
+  if(r.type==='other')F('r9:'+r.id,4,a,'「其他」类项目：请说明具体是什么、为什么不属于上面任何一类、为什么必须收取。',r.id);
  });
+ /* 第 5 步：承诺与自检 */
  var c=st.cm,k=calc(st);
- if(!isNum(c.deposit))E(4,'c-deposit','请填写定金比例');else if(num(c.deposit)>20)E(4,'c-deposit','定金不得超过合同总价的 20%');
- if(!isNum(c.tail))E(4,'c-tail','请填写质保尾款比例');else if(num(c.tail)<5)F('cm:tail',4,'c-tail','质保尾款低于 5%。业主要求预留 5%–10% 质保尾款，请调整，或说明原因。');
- if(!(num(c.wBoard)>0))E(4,'c-wBoard','请填写板材质保年限（数字，不接受「终身」）');
- if(!(num(c.wHw)>0))E(4,'c-wHw','请填写五金质保年限（数字，不接受「终身」）');
- if(!(num(c.resp)>0))E(4,'c-resp','请填写售后响应时限（小时）');
- if(!(num(c.prod)>0))E(4,'c-prod','请填写复尺后生产天数');
- if(!(num(c.inst)>0))E(4,'c-inst','请填写送货安装天数');
- if(!isNum(c.penalty))E(4,'c-penalty','请填写逾期赔付（元/天）');
- if(!(num(c.unfold)>0))E(4,'c-unfold','请填写展开面积（工厂拆单表板件面积合计）');
- else if(k.area>0&&(k.ratio<2.8||k.ratio>3.5))F('cm:ratio',4,'c-unfold','展开面积 ÷ 投影面积 = '+k.ratio.toFixed(2)+'，不在 2.8–3.5 的合理区间。请核对拆单表，或说明原因。');
- var d=num(c.discount);if(!(d>0&&d<=100))E(4,'c-discount','折扣率须在 1–100 之间（100 表示不打折）');
- COMMITS.forEach(function(x){if(!c[x[0]])E(4,'c-'+x[0],'请勾选承诺：'+x[1].slice(0,18)+'…')});
+ if(!isNum(c.deposit))E(5,'c-deposit','请填写定金比例');else if(num(c.deposit)>20)E(5,'c-deposit','定金不得超过合同总价的 20%');
+ if(!isNum(c.tail))E(5,'c-tail','请填写质保尾款比例');else if(num(c.tail)<5)F('cm:tail',5,'c-tail','质保尾款低于 5%。业主要求预留 5%–10% 质保尾款，请调整，或说明原因。');
+ if(!(num(c.wBoard)>0))E(5,'c-wBoard','请填写板材质保年限（数字，不接受「终身」）');
+ if(!(num(c.wHw)>0))E(5,'c-wHw','请填写五金质保年限（数字，不接受「终身」）');
+ if(!(num(c.resp)>0))E(5,'c-resp','请填写售后响应时限（小时）');
+ if(!(num(c.prod)>0))E(5,'c-prod','请填写复尺后生产天数');
+ if(!(num(c.inst)>0))E(5,'c-inst','请填写送货安装天数');
+ if(!isNum(c.penalty))E(5,'c-penalty','请填写逾期赔付（元/天）');
+ if(!(num(c.unfold)>0))E(5,'c-unfold','请填写展开面积（工厂拆单表板件面积合计）');
+ else if(k.area>0&&(k.ratio<2.8||k.ratio>3.5))F('cm:ratio',5,'c-unfold','展开面积 ÷ 投影面积 = '+k.ratio.toFixed(2)+'，不在 2.8–3.5 的合理区间。请核对拆单表，或说明原因。');
+ var d=num(c.discount);if(!(d>0&&d<=100))E(5,'c-discount','折扣率须在 1–100 之间（100 表示不打折）');
+ COMMITS.forEach(function(x){if(!c[x[0]])E(5,'c-'+x[0],'请勾选承诺：'+x[1].slice(0,18)+'…')});
  return {errs:errs,flags:flags};
 }
 function ready(A){return A.errs.length===0&&A.flags.every(function(f){return explained(S,f.key)})}
@@ -361,26 +383,28 @@ function ready(A){return A.errs.length===0&&A.flags.every(function(f){return exp
 /* ---------- 渲染：导航 ---------- */
 function renderNav(){
  if(UI.mode==='o'){$('#nav').innerHTML='<button class="on">业主比价</button>';return}
- $('#nav').innerHTML=STEPS.map(function(n,i){return '<button data-step="'+i+'" class="'+(UI.step===i?'on':'')+'">'+n+(i>=1&&i<=4?'<span class="bd" id="bd'+i+'"></span>':'')+'</button>'}).join('');
+ $('#nav').innerHTML=STEPS.map(function(n,i){return '<button data-step="'+i+'" class="'+(UI.step===i?'on':'')+'">'+n+(i>=1&&i<=5?'<span class="bd" id="bd'+i+'"></span>':'')+'</button>'}).join('');
 }
 function updBadges(A){
- for(var i=1;i<=4;i++){var el=$('#bd'+i);if(!el)continue;
+ for(var i=1;i<=5;i++){var el=$('#bd'+i);if(!el)continue;
   var n=A.errs.filter(function(e){return e.step===i}).length+A.flags.filter(function(f){return f.step===i&&!explained(S,f.key)}).length;
   el.textContent=n?n:'✓';el.className='bd'+(n?'':' ok')}
 }
 
 /* ---------- 各步骤 ---------- */
 function pgIntro(){
- return '<div class="lead"><b>致商家：</b>本报价器由业主提供，用于各家按同一口径报价。请按 1→5 步填写，全部内容自动保存在你这台电脑的浏览器里；填完在第 5 步点「导出」，把导出的文件和打印版（PDF）发给业主即可。<b>换电脑前请先在第 5 步导出草稿。</b></div>'
+ return '<div class="lead"><b>致商家：</b>本报价器由业主提供，用于各家按同一口径报价。请按 1→6 步填写，全部内容自动保存在你这台电脑的浏览器里；填完在第 6 步点「导出」，把导出的文件和打印版（PDF）发给业主即可。<b>换电脑前请先在第 6 步导出草稿。</b></div>'
  +'<div class="card"><h2>填写顺序</h2><ol class="steps-intro">'
  +'<li><b>商家信息</b>：公司全称、联系人、电话、报价日期。</li>'
- +'<li><b>投影包含项</b>：投影单价（宽×高）到底包含什么。17 项逐项写清规格和品牌型号，并选「含」或「不含」；选「不含」必须给单价。</li>'
+ +'<li><b>全屋公共服务</b>（报价前填写）：设计量尺、运输上楼安装、拆旧清运找平、封样检测这 4 项全屋费用，逐项写明是否含在落地总价内；与柜子投影面积无关。</li>'
+ +'<li><b>投影包含项</b>：投影单价（宽×高）到底包含什么。13 项逐项写清规格和品牌型号，并选「含」或「不含」；选「不含」必须给单价。</li>'
  +'<li><b>按房间报价</b>：每个房间添加柜体，按实测<b>宽×高</b>自动算投影面积，并写明这个柜子标配几块层板、几个抽屉。只有<b>超出标配</b>的东西才另外加行。</li>'
  +'<li><b>承诺与自检</b>：付款节点、质保年限、工期、展开面积、折扣率，勾选四项承诺。系统会列出所有待处理问题。</li>'
  +'<li><b>导出</b>：通过自检后导出最终报价文件、Excel 和打印版。</li></ol></div>'
  +'<div class="card"><h2>业主的计价规则</h2><dl class="rule">'
  +'<dt>零增项</dt><dd>本报价须包含全部费用。清单外任何费用须出具书面变更单并经业主签字，未经签字业主不承担。</dd>'
- +'<dt>投影包含</dt><dd>第 2 步确认为「含」的项目，不能在第 3 步再单独收费。</dd>'
+ +'<dt>全屋公共服务</dt><dd>设计量尺、运输上楼安装、拆旧清运找平、封样检测属于全屋费用，与柜子投影面积无关，须在报价之前（第 2 步）逐项写明是否含在落地总价内。</dd>'
+ +'<dt>投影包含</dt><dd>第 3 步确认为「含」的项目，不能在第 4 步再单独收费。</dd>'
  +'<dt>重复计费自检</dt><dd>系统会自动查出疑似重复计费：已含又收、按投影同面积再收、同一东西报两次、同一东西两个价、灯带和变压器拆开收、「其他」类项目。每一条都必须<b>删除</b>或<b>写明原因（不少于 15 字）并勾选确认</b>，否则无法导出。你写的原因业主都能看到。</dd>'
  +'<dt>拒绝模糊表述</dt><dd>「另计」「以现场为准」「按实际结算」「待定」「品牌五金」等写法会被直接拦截，须改成具体内容。</dd>'
  +'<dt>五金写型号</dt><dd>铰链、滑轨、拉手、拉直器、气撑、衣杆、拉篮须写具体型号（含字母或数字），不能只写品牌。</dd>'
@@ -398,10 +422,21 @@ function pgInfo(){
  +fld('project','项目名称','如：某小区某号楼')
  +fld('client','客户姓名','')
  +fld('addr','项目地址','')
- +'</div></div><div style="text-align:right"><button class="btn p" data-step="2">下一步：投影包含项 →</button></div>';
+ +'</div></div><div style="text-align:right"><button class="btn p" data-step="2">下一步：全屋公共服务 →</button></div>';
+}
+function pgSvc(){
+ var h='<div class="issues" id="iss"></div><div class="lead"><b>报价前先确认这 4 项全屋公共服务。</b>它们与柜子的投影面积无关，不属于「投影单价包含什么」，因此单独列在这里：请逐项写明<b>包含哪些工作</b>，并选择<b>是否含在落地总价内</b>。选「含」的不得在后面任何一步再收费；选「不含」的须填单价，并在第 4 步「全屋公共」分区加一行对应服务费用，单价须与这里一致（系统会自动核对）。</div><div class="card">';
+ S.svc.forEach(function(x){var d=INCM[x.id];
+  h+='<div class="inc svc" id="svc-'+x.id+'"><div class="no">'+x.id+'</div>'
+  +'<div class="nm">'+esc(d.n)+'<small>须写清：'+esc(d.need)+'</small><small class="good">业主要求：'+esc(d.good)+'</small></div>'
+  +'<label>包含内容 / 具体工作 *<textarea data-svc="'+x.id+'" data-k="spec" placeholder="写清包含哪些工作、计价方式、次数等">'+esc(x.spec)+'</textarea></label>'
+  +'<label>是否含在落地总价内 *<select data-svc="'+x.id+'" data-k="inc"><option value="">— 请选择 —</option><option '+(x.inc==='含'?'selected':'')+'>含</option><option '+(x.inc==='不含'?'selected':'')+'>不含</option></select></label>'
+  +'<label>不含时单价（元/'+d.u+'）<input type="number" min="0" step="0.01" data-svc="'+x.id+'" data-k="price" value="'+esc(x.price)+'" placeholder="选「不含」必填"></label>'
+  +'<div class="fc-box" data-fc="svc-'+x.id+'"></div></div>'});
+ return h+'</div><div style="text-align:right"><button class="btn p" data-step="3">下一步：投影包含项 →</button></div>';
 }
 function pgInc(){
- var h='<div class="issues" id="iss"></div><div class="lead">投影价按柜子<b>正面的宽 × 高</b>计算。下面 17 项请逐项说明<b>投影单价里包含什么</b>：写清规格和品牌型号，并选「含」或「不含」。<b>选了「含」的项目，第 3 步不能再单独收费；</b>选了「不含」的，须填单价，第 3 步只能作为「超出标配」项目出现，单价与这里一致。</div><div class="card">';
+ var h='<div class="issues" id="iss"></div><div class="lead">投影价按柜子<b>正面的宽 × 高</b>计算。下面 13 项请逐项说明<b>投影单价里包含什么</b>：写清规格和品牌型号，并选「含」或「不含」。<b>设计、运输、拆旧、封样等全屋服务已在第 2 步单独确认，不在这里。</b><b>选了「含」的项目，第 4 步不能再单独收费；</b>选了「不含」的，须填单价，第 4 步只能作为「超出标配」项目出现，单价与这里一致。</div><div class="card">';
  S.inc.forEach(function(x){var d=INCM[x.id];
   h+='<div class="inc" id="inc-'+x.id+'"><div class="no">'+x.id+'</div>'
   +'<div class="nm">'+esc(d.n)+'<small>须写清：'+esc(d.need)+'</small><small class="good">业主要求：'+esc(d.good)+'</small></div>'
@@ -410,7 +445,7 @@ function pgInc(){
   +'<label>是否含在投影价内 *<select data-inc="'+x.id+'" data-k="inc"><option value="">— 请选择 —</option><option '+(x.inc==='含'?'selected':'')+'>含</option><option '+(x.inc==='不含'?'selected':'')+'>不含</option></select></label>'
   +'<label>不含时单价（元/'+d.u+'）<input type="number" min="0" step="0.01" data-inc="'+x.id+'" data-k="price" value="'+esc(x.price)+'" placeholder="选「不含」必填"></label>'
   +'<div class="fc-box" data-fc="inc-'+x.id+'"></div></div>'});
- return h+'</div><div style="text-align:right"><button class="btn p" data-step="3">下一步：按房间报价 →</button></div>';
+ return h+'</div><div style="text-align:right"><button class="btn p" data-step="4">下一步：按房间报价 →</button></div>';
 }
 function specPH(t){
  if(!t)return '先选择部件类型';
@@ -448,14 +483,14 @@ function roomSec(room){
  var rows=S.rows.filter(function(r){return r.room===room}),kit=room==='厨房',pub=room==='全屋公共';
  var adds=pub?'<button class="btn" data-add="'+room+'" data-type="">+ 添加服务费用 / 其他项目</button>'
   :'<button class="btn" data-add="'+room+'" data-type="'+(kit?'kit_base':'cab')+'">+ 添加'+(kit?'橱柜主项（地柜 / 吊柜 / 台面…）':'柜体（按投影）')+'</button><button class="btn" data-add="'+room+'" data-type="">+ 添加超出标配项目</button>';
- return '<section class="room" id="room-'+room+'"><div class="rh"><h3>'+room+'</h3><span class="hint">'+(pub?'设计、运输、上楼、安装等不属于某个房间的费用':rows.length+' 项')+'</span><span class="rs" id="rs-'+room+'">小计 '+W(calc(S).room[room])+'</span></div>'
+ return '<section class="room" id="room-'+room+'"><div class="rh"><h3>'+room+'</h3><span class="hint">'+(pub?'设计、运输、拆旧、封样等全屋服务，与第 2 步一致':rows.length+' 项')+'</span><span class="rs" id="rs-'+room+'">小计 '+W(calc(S).room[room])+'</span></div>'
  +'<div class="rows">'+(rows.map(rowCard).join('')||'<div class="empty">尚未添加项目。本房间不做定制可留空。</div>')+'</div>'
  +'<div class="adds">'+adds+'</div></section>';
 }
 function pgRooms(){
- return '<div class="issues" id="iss"></div><div class="lead"><b>先加柜体，再加超出标配。</b>每个柜子加一行「柜体（整体投影）」，填实测宽、高，投影面积自动算；在「规格」里写清这个柜子的投影价包含什么，并填标配几块层板、几个抽屉。<b>只有超出标配的东西</b>（多出来的抽屉、玻璃门、灯带、拉篮等）才另外加行。第 2 步选了「含」的项目不要再加行收费。</div>'
+ return '<div class="issues" id="iss"></div><div class="lead"><b>先加柜体，再加超出标配。</b>每个柜子加一行「柜体（整体投影）」，填实测宽、高，投影面积自动算；在「规格」里写清这个柜子的投影价包含什么，并填标配几块层板、几个抽屉。<b>只有超出标配的东西</b>（多出来的抽屉、玻璃门、灯带、拉篮等）才另外加行。第 3 步选了「含」的项目不要再加行收费；第 2 步「全屋公共服务」选了「不含」的，请在下方「全屋公共」分区加行，单价须与第 2 步一致。</div>'
  +ROOMS.map(roomSec).join('')
- +'<div style="text-align:right"><button class="btn p" data-step="4">下一步：承诺与自检 →</button></div>';
+ +'<div style="text-align:right"><button class="btn p" data-step="5">下一步：承诺与自检 →</button></div>';
 }
 function cmf(key,lab,unit,ph){return '<label id="c-'+key+'">'+lab+'<input type="number" min="0" step="any" data-cm="'+key+'" value="'+esc(S.cm[key])+'" placeholder="'+esc(ph||unit)+'"></label>'}
 function pgCommit(){
@@ -475,12 +510,12 @@ function pgCommit(){
  +'</div><div class="fc-box" data-fc="c-unfold"></div><div class="fc-box" data-fc="c-discount"></div></div>'
  +'<div class="card"><h2>商家承诺（须全部勾选）</h2>'
  +COMMITS.map(function(x){return '<label class="cm-row" id="c-'+x[0]+'"><input type="checkbox" data-cm="'+x[0]+'" '+(S.cm[x[0]]?'checked':'')+'><span>'+esc(x[1])+'</span></label>'}).join('')
- +'</div><div style="text-align:right"><button class="btn p" data-step="5">下一步：导出 →</button></div>';
+ +'</div><div style="text-align:right"><button class="btn p" data-step="6">下一步：导出 →</button></div>';
 }
 function pgExport(){
  var k=calc(S),A=audit(S),ok=ready(A);
  var un=A.flags.filter(function(f){return !explained(S,f.key)}).length;
- return '<div class="issues '+(ok?'ok':'bad')+'">'+(ok?'自检全部通过，可以导出最终报价。':'<span class="t">还有 '+A.errs.length+' 项未填完整、'+un+' 项疑点未说明（含疑似重复计费），处理完才能导出最终版。</span> 可以先「保存草稿」，或到 <button class="lnk" data-step="4">承诺与自检</button> 查看全部问题。')+'</div>'
+ return '<div class="issues '+(ok?'ok':'bad')+'">'+(ok?'自检全部通过，可以导出最终报价。':'<span class="t">还有 '+A.errs.length+' 项未填完整、'+un+' 项疑点未说明（含疑似重复计费），处理完才能导出最终版。</span> 可以先「保存草稿」，或到 <button class="lnk" data-step="5">承诺与自检</button> 查看全部问题。')+'</div>'
  +'<div class="kpis"><div class="kpi main"><div class="l">折后落地总价</div><div class="n">'+W(k.fin)+'</div></div>'
  +'<div class="kpi"><div class="l">原价合计</div><div class="n">'+W(k.sum)+'</div></div>'
  +'<div class="kpi"><div class="l">折扣率</div><div class="n">'+k.disc+'%</div></div>'
@@ -497,7 +532,7 @@ function pgExport(){
  +'<button class="btn danger" id="btnReset">清空重填</button></div></div>';
 }
 function renderMain(){
- var s=UI.step,h=[pgIntro,pgInfo,pgInc,pgRooms,pgCommit,pgExport][s]();
+ var s=UI.step,h=[pgIntro,pgInfo,pgSvc,pgInc,pgRooms,pgCommit,pgExport][s]();
  $('#main').innerHTML=h;refresh();
 }
 
@@ -527,12 +562,12 @@ function updBoxes(A){
 }
 function updIssues(A){
  var box=$('#iss');if(!box)return;var s=UI.step;
- var es=A.errs.filter(function(e){return s===4||e.step===s}),fs=A.flags.filter(function(f){return (s===4||f.step===s)&&!explained(S,f.key)});
- if(!es.length&&!fs.length){box.className='issues ok';box.innerHTML=s===4?'全部检查通过，可以去第 5 步导出。':'本页已填写完整。';return}
- var li=es.slice(0,40).map(function(e){return '<li>'+(s===4?'第 '+e.step+' 步 · ':'')+esc(e.msg)+' <button class="lnk" data-goto="'+e.step+'|'+e.anchor+'">去处理</button></li>'}).join('')
+ var es=A.errs.filter(function(e){return s===5||e.step===s}),fs=A.flags.filter(function(f){return (s===5||f.step===s)&&!explained(S,f.key)});
+ if(!es.length&&!fs.length){box.className='issues ok';box.innerHTML=s===5?'全部检查通过，可以去第 6 步导出。':'本页已填写完整。';return}
+ var li=es.slice(0,40).map(function(e){return '<li>'+(s===5?'第 '+e.step+' 步 · ':'')+esc(e.msg)+' <button class="lnk" data-goto="'+e.step+'|'+e.anchor+'">去处理</button></li>'}).join('')
   +fs.slice(0,40).map(function(f){return '<li><b>'+esc(f.kind||'需说明')+'</b>：'+esc(f.msg.slice(0,60))+'… <button class="lnk" data-goto="'+f.step+'|'+f.anchor+'">去说明</button></li>'}).join('');
  box.className='issues bad';
- box.innerHTML='<span class="t">'+(s===4?'全部待处理':'本页待处理')+'：'+es.length+' 项未填完整，'+fs.length+' 项疑点待说明（含疑似重复计费）</span><ul>'+li+'</ul>';
+ box.innerHTML='<span class="t">'+(s===5?'全部待处理':'本页待处理')+'：'+es.length+' 项未填完整，'+fs.length+' 项疑点待说明（含疑似重复计费）</span><ul>'+li+'</ul>';
 }
 function updTotals(){
  var k=calc(S);
@@ -545,7 +580,7 @@ function updBar(A){
  $('#bar').style.display='';
  var k=calc(S),un=A.flags.filter(function(f){return !explained(S,f.key)}).length,ok=ready(A);
  $('#bar').innerHTML='<div class="in"><span>原价合计 <b>'+W(k.sum)+'</b></span><span class="fin">折后落地总价 <b>'+W(k.fin)+'</b></span><span>投影 '+(k.area||0)+'㎡</span>'
- +'<span class="st">'+(ok?'<span class="ok-t">自检通过，可导出</span>':'<span class="bad-t">待填 '+A.errs.length+' 项 · 待说明 '+un+' 项</span>')+' <button class="btn sm" data-step="5">去导出</button></span></div>';
+ +'<span class="st">'+(ok?'<span class="ok-t">自检通过，可导出</span>':'<span class="bad-t">待填 '+A.errs.length+' 项 · 待说明 '+un+' 项</span>')+' <button class="btn sm" data-step="6">去导出</button></span></div>';
 }
 function refresh(){var A=audit(S);updBadges(A);updIssues(A);updBoxes(A);updTotals();updBar(A);save()}
 
@@ -568,18 +603,21 @@ function toCSV(st){
  L.push('');row(['一、投影包含项确认']);
  row(['序号','项目','规格','品牌型号','是否含在投影价内','不含时单价','单位']);
  st.inc.forEach(function(x){var d=INCM[x.id];row([x.id,d.n,x.spec,x.brand,x.inc,x.price,d.u])});
- L.push('');row(['二、按房间报价']);
+ L.push('');row(['二、全屋公共服务项（报价前确认，与投影面积无关）']);
+ row(['序号','项目','包含内容','是否含在落地总价内','不含时单价','单位']);
+ (st.svc||[]).forEach(function(x){var d=INCM[x.id];row([x.id,d.n,x.spec,x.inc,x.price,d.u])});
+ L.push('');row(['三、按房间报价']);
  row(['房间','部件类型','名称/位置','宽mm','高mm','深mm','标配层板','标配抽屉','品牌型号','规格','单位','数量','单价','金额','疑点 · 商家说明']);
  ROOMS.forEach(function(rm){st.rows.filter(function(r){return r.room===rm}).forEach(function(r){var t=T[r.type]||{};
   var fl=A.flags.filter(function(f){return f.rowId===r.id}).map(function(f){return '['+f.kind+'] '+f.msg+' 【商家说明】'+((st.exp[f.key]||{}).t||'')}).join('；');
   row([rm,t.n||'',r.name,r.w,r.h,r.d,r.shelf,r.drawer,r.brand,r.spec,t.cab?'㎡':r.unit,rowQty(r),r.price,rowAmt(r),fl])});
   row([rm+' 小计','','','','','','','','','','','','',k.room[rm],''])});
- L.push('');row(['三、总价']);
+ L.push('');row(['四、总价']);
  row(['原价合计',k.sum]);row(['折扣率%',k.disc]);row(['折后落地总价',k.fin]);row(['投影总面积㎡',k.area]);row(['展开面积㎡',k.unfold]);row(['展开÷投影',k.ratio?k.ratio.toFixed(2):'']);
- L.push('');row(['四、付款质保工期']);
+ L.push('');row(['五、付款质保工期']);
  var c=st.cm;row(['定金%',c.deposit,'质保尾款%',c.tail,'板材质保年',c.wBoard,'五金质保年',c.wHw]);row(['售后响应小时',c.resp,'生产天数',c.prod,'安装天数',c.inst,'逾期赔付元/天',c.penalty]);
- L.push('');row(['五、商家承诺']);COMMITS.forEach(function(x){row([c[x[0]]?'已承诺':'未勾选',x[1]])});
- var tail=A.flags.filter(function(f){return f.step===4});if(tail.length){L.push('');row(['六、其他需说明事项']);tail.forEach(function(f){row([f.msg,(st.exp[f.key]||{}).t||''])})}
+ L.push('');row(['六、商家承诺']);COMMITS.forEach(function(x){row([c[x[0]]?'已承诺':'未勾选',x[1]])});
+ var tail=A.flags.filter(function(f){return f.step===5});if(tail.length){L.push('');row(['七、其他需说明事项']);tail.forEach(function(f){row([f.msg,(st.exp[f.key]||{}).t||''])})}
  return '\ufeff'+L.join('\r\n');
 }
 function printHtml(st,final){
@@ -587,18 +625,19 @@ function printHtml(st,final){
  var h='<h1>全屋定制报价单</h1>'+(final?'':'<div class="wm">草稿 · 未通过自检，仅供参考</div>');
  h+='<table><tr><th>商家全称</th><td>'+esc(I.name)+'</td><th>统一社会信用代码</th><td>'+esc(I.code)+'</td></tr><tr><th>联系人 / 电话</th><td>'+esc(I.contact)+' '+esc(I.phone)+'</td><th>报价日期</th><td>'+esc(I.date)+'</td></tr><tr><th>项目 / 地址</th><td>'+esc(I.project)+' '+esc(I.addr)+'</td><th>客户</th><td>'+esc(I.client)+'</td></tr></table>';
  h+='<h2>一、投影包含项确认</h2><table><tr><th>#</th><th>项目</th><th>规格</th><th>品牌型号</th><th>是否含</th><th>不含单价</th></tr>'+st.inc.map(function(x){var d=INCM[x.id];return '<tr><td>'+x.id+'</td><td>'+esc(d.n)+'</td><td>'+esc(x.spec)+'</td><td>'+esc(x.brand)+'</td><td>'+esc(x.inc)+'</td><td>'+(x.inc==='不含'?W(num(x.price))+'/'+d.u:'—')+'</td></tr>'}).join('')+'</table>';
- h+='<h2>二、按房间报价</h2>';
+ h+='<h2>二、全屋公共服务项（报价前确认）</h2><table><tr><th>#</th><th>项目</th><th>包含内容 / 具体工作</th><th>是否含在落地总价内</th><th>不含单价</th></tr>'+(st.svc||[]).map(function(x){var d=INCM[x.id];return '<tr><td>'+x.id+'</td><td>'+esc(d.n)+'</td><td>'+esc(x.spec)+'</td><td>'+esc(x.inc)+'</td><td>'+(x.inc==='不含'?W(num(x.price))+'/'+d.u:'—')+'</td></tr>'}).join('')+'</table>';
+ h+='<h2>三、按房间报价</h2>';
  ROOMS.forEach(function(rm){var rows=st.rows.filter(function(r){return r.room===rm});if(!rows.length)return;
   h+='<h3>'+rm+'（小计 '+W(k.room[rm])+'）</h3><table><tr><th>名称/位置</th><th>类型</th><th>尺寸 / 标配</th><th>品牌型号</th><th>规格</th><th>单位</th><th>数量</th><th>单价</th><th>金额</th></tr>';
   rows.forEach(function(r){var t=T[r.type]||{};
    h+='<tr><td>'+esc(r.name)+'</td><td>'+esc(t.n||'')+'</td><td>'+(t.cab?esc(r.w)+'×'+esc(r.h)+(r.d?'×'+esc(r.d):'')+'mm<br>层板 '+esc(r.shelf)+' 块 · 抽屉 '+esc(r.drawer)+' 个':'')+'</td><td>'+esc(r.brand)+'</td><td>'+esc(r.spec)+'</td><td>'+(t.cab?'㎡':esc(r.unit))+'</td><td>'+rowQty(r)+'</td><td>'+W(num(r.price))+'</td><td>'+W(rowAmt(r))+'</td></tr>';
    A.flags.filter(function(f){return f.rowId===r.id}).forEach(function(f){h+='<tr class="x"><td colspan="9"><b>'+esc(f.kind)+'：</b>'+esc(f.msg)+'<br><b>商家说明：</b>'+esc((st.exp[f.key]||{}).t||'（未说明）')+'</td></tr>'});
   });h+='</table>'});
- h+='<h2>三、总价</h2><table><tr><th>原价合计</th><td>'+W(k.sum)+'</td><th>折扣率</th><td>'+k.disc+'%</td><th>折后落地总价</th><td><b>'+W(k.fin)+'</b></td></tr><tr><th>投影总面积</th><td>'+k.area+'㎡</td><th>展开面积</th><td>'+k.unfold+'㎡</td><th>展开÷投影</th><td>'+(k.ratio?k.ratio.toFixed(2):'—')+'</td></tr></table>';
- h+='<h2>四、付款、质保与工期</h2><table><tr><th>定金</th><td>'+esc(c.deposit)+'%</td><th>质保尾款</th><td>'+esc(c.tail)+'%</td><th>板材质保</th><td>'+esc(c.wBoard)+' 年</td><th>五金质保</th><td>'+esc(c.wHw)+' 年</td></tr><tr><th>售后响应</th><td>'+esc(c.resp)+' 小时</td><th>复尺后生产</th><td>'+esc(c.prod)+' 天</td><th>送货安装</th><td>'+esc(c.inst)+' 天</td><th>逾期赔付</th><td>'+esc(c.penalty)+' 元/天</td></tr></table>';
- var cf=A.flags.filter(function(f){return f.step===4});
+ h+='<h2>四、总价</h2><table><tr><th>原价合计</th><td>'+W(k.sum)+'</td><th>折扣率</th><td>'+k.disc+'%</td><th>折后落地总价</th><td><b>'+W(k.fin)+'</b></td></tr><tr><th>投影总面积</th><td>'+k.area+'㎡</td><th>展开面积</th><td>'+k.unfold+'㎡</td><th>展开÷投影</th><td>'+(k.ratio?k.ratio.toFixed(2):'—')+'</td></tr></table>';
+ h+='<h2>五、付款、质保与工期</h2><table><tr><th>定金</th><td>'+esc(c.deposit)+'%</td><th>质保尾款</th><td>'+esc(c.tail)+'%</td><th>板材质保</th><td>'+esc(c.wBoard)+' 年</td><th>五金质保</th><td>'+esc(c.wHw)+' 年</td></tr><tr><th>售后响应</th><td>'+esc(c.resp)+' 小时</td><th>复尺后生产</th><td>'+esc(c.prod)+' 天</td><th>送货安装</th><td>'+esc(c.inst)+' 天</td><th>逾期赔付</th><td>'+esc(c.penalty)+' 元/天</td></tr></table>';
+ var cf=A.flags.filter(function(f){return f.step===5});
  if(cf.length)h+='<table style="margin-top:6px">'+cf.map(function(f){return '<tr class="x"><td><b>需说明：</b>'+esc(f.msg)+'<br><b>商家说明：</b>'+esc((st.exp[f.key]||{}).t||'（未说明）')+'</td></tr>'}).join('')+'</table>';
- h+='<h2>五、商家承诺</h2><ol>'+COMMITS.map(function(x){return '<li>'+(c[x[0]]?'【已承诺】':'【未勾选】')+esc(x[1])+'</li>'}).join('')+'</ol>';
+ h+='<h2>六、商家承诺</h2><ol>'+COMMITS.map(function(x){return '<li>'+(c[x[0]]?'【已承诺】':'【未勾选】')+esc(x[1])+'</li>'}).join('')+'</ol>';
  h+='<p>本报价单经双方签字盖章后作为合同附件，清单外不得另行收费。</p><div class="sign"><span>商家盖章 / 签字：______________________</span><span>客户签字 / 日期：______________________</span></div>';
  return h;
 }
@@ -607,7 +646,7 @@ function doPrint(st,final){$('#print').innerHTML=printHtml(st,final);setTimeout(
 /* ---------- 业主比价 ---------- */
 function renderOwner(){
  var L=O.list;
- var h='<div class="lead"><b>业主比价：</b>把各家商家发回的报价文件（.json）导入这里，按落地总价、房间小计、投影包含项并排比较。数据只保存在你这台电脑的浏览器里。</div>'
+ var h='<div class="lead"><b>业主比价：</b>把各家商家发回的报价文件（.json）导入这里，按落地总价、房间小计、全屋公共服务项、投影包含项并排比较。数据只保存在你这台电脑的浏览器里。</div>'
  +'<div class="card"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn p" id="btnOwnImp">导入商家报价文件（可多选）</button>'+(L.length?'<button class="btn danger" id="btnOwnClr">清空全部</button>':'')+'<span class="hint">已导入 '+L.length+' 家</span></div>'
  +'<div class="mlist">'+L.map(function(m,i){return '<span class="mchip">'+esc(m.state.info.name||'未命名')+(m.final?'':'（草稿）')+' <button class="lnk" data-opr="'+i+'">打印明细</button> <button class="lnk" data-odel="'+i+'">移除</button></span>'}).join('')+'</div></div>';
  if(!L.length){$('#main').innerHTML=h+'<div class="card hint">还没有导入任何报价文件。</div>';return}
@@ -633,6 +672,8 @@ function renderOwner(){
  t+=rowh('未填完整项',function(x){return x.A.errs.length},function(x){return x.A.errs.length?'warn':''});
  t+=grp('各房间小计');
  ROOMS.forEach(function(rm){t+=rowh(rm,function(x){return W(x.k.room[rm])})});
+ t+=grp('全屋公共服务项（含 / 不含·单价，报价前确认）');
+ SVC.forEach(function(d){t+=rowh(d.id+' '+esc(d.n),function(x){var it=(x.m.state.svc||[]).filter(function(i){return i.id===d.id})[0]||{};return it.inc==='不含'?'不含 · '+W(num(it.price))+'/'+d.u:(it.inc||'—')},function(x){var it=(x.m.state.svc||[]).filter(function(i){return i.id===d.id})[0]||{};return it.inc==='不含'?'warn':''})});
  t+=grp('投影包含项（含 / 不含·单价）');
  INC.forEach(function(d){t+=rowh(d.id+' '+esc(d.n),function(x){var it=(x.m.state.inc||[]).filter(function(i){return i.id===d.id})[0]||{};return it.inc==='不含'?'不含 · '+W(num(it.price))+'/'+d.u:(it.inc||'—')},function(x){var it=(x.m.state.inc||[]).filter(function(i){return i.id===d.id})[0]||{};return it.inc==='不含'?'warn':''})});
  t+=grp('付款、质保与工期');
@@ -665,6 +706,7 @@ document.addEventListener('input',function(e){
  var t=e.target;
  if(t.hasAttribute('data-f')){S.info[t.getAttribute('data-f')]=t.value;refresh();return}
  if(t.hasAttribute('data-inc')){var x=S.inc.filter(function(i){return i.id===+t.getAttribute('data-inc')})[0];if(x){x[t.getAttribute('data-k')]=t.value;refresh()}return}
+ if(t.hasAttribute('data-svc')){var x2=S.svc.filter(function(i){return i.id===+t.getAttribute('data-svc')})[0];if(x2){x2[t.getAttribute('data-k')]=t.value;refresh()}return}
  if(t.hasAttribute('data-row')){var k=t.getAttribute('data-k');if(k==='type')return;var r=roomOfRow(+t.getAttribute('data-row'));if(r){r[k]=t.value;refresh()}return}
  if(t.hasAttribute('data-exp')){var key=t.getAttribute('data-exp');S.exp[key]=S.exp[key]||{};S.exp[key].t=t.value;refresh();return}
  if(t.hasAttribute('data-cm')&&t.type!=='checkbox'){S.cm[t.getAttribute('data-cm')]=t.value;refresh();return}
